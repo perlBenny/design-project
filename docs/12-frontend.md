@@ -20,16 +20,16 @@ Routing is type-safe: a wrong link is a TypeScript error, not a 404.
 
 ## The files
 
-| File                          | Job                                                                                       |
-| ----------------------------- | ----------------------------------------------------------------------------------------- |
-| `vite.config.ts`              | Build tool. The Start plugin must come before the React plugin                            |
-| `src/router.tsx`              | Creates the router. Start calls it once per request on the server and once in the browser |
-| `src/routes/__root.tsx`       | The HTML shell of every page: `<html lang="he" dir="rtl">`, `<head>`, scripts             |
-| `src/routes/index.tsx`        | The home page                                                                             |
-| `src/routes/index.module.css` | Styles for the home page only (CSS Module)                                                |
-| `src/theme.ts`                | Mantine theme: colors, font, radius. Placeholder until the design                         |
-| `postcss.config.mjs`          | CSS tooling: Mantine mixins and breakpoint variables                                      |
-| `src/routeTree.gen.ts`        | **Generated** from the files in `src/routes`. Committed so typecheck works; never edit it |
+| File                                             | Job                                                                                       |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `vite.config.ts`                                 | Build tool. The Start plugin must come before the React plugin                            |
+| `src/router.tsx`                                 | Creates the router. Start calls it once per request on the server and once in the browser |
+| `src/routes/__root.tsx`                          | The HTML shell of every page: `<html lang="he" dir="rtl">`, `<head>`, scripts             |
+| `src/routes/index.tsx`                           | The home page route. Only puts components together                                        |
+| `src/features/home/Hero.tsx` + `Hero.module.css` | The top section of the home page and its styles                                           |
+| `src/styles/theme.ts`                            | Mantine theme: colors, font, radius. Placeholder until the design                         |
+| `postcss.config.mjs`                             | CSS tooling: Mantine mixins and breakpoint variables                                      |
+| `src/routeTree.gen.ts`                           | **Generated** from the files in `src/routes`. Committed so typecheck works; never edit it |
 
 ## Routes are files
 
@@ -88,6 +88,37 @@ Rules for our CSS:
 - Breakpoints: `@media (max-width: $mantine-breakpoint-sm)`, the same values as Mantine's.
   (VS Code's plain-CSS checker reports `$` variables as "term expected". `.vscode/settings.json` opens `.css`
   files as PostCSS instead; install the recommended **PostCSS Language Support** extension when VS Code asks.)
+
+## Folder structure
+
+```text
+frontend/src/
+  routes/        Pages only. Thin: put components together. No styles here.
+  components/
+    ui/          Generic pieces, not about this project (AppLink). Could be copied to any site.
+    layout/      The frame of every page: Header, Footer, WhatsApp button (planned)
+  features/      About this project, one folder per topic (home/, later projects/, tips/, admin/)
+  styles/        theme.ts
+  lib/           API client and helpers (planned)
+  router.tsx
+```
+
+Rules:
+
+- **A component and its styles sit together:** `Hero.tsx` and `Hero.module.css`.
+- **Imports go one way:** `routes` → `features` → `components` → Mantine. A file in `components/ui`
+  never imports from `features` or `routes`; that is what keeps it generic.
+- **`routes/` holds only route files.** Every file there becomes a URL.
+- **Short imports with `@/`:** `@/features/home/Hero` means `src/features/home/Hero`. It is set in `tsconfig.json`
+  (`paths`) and read by Vite through `resolve.tsconfigPaths`, so the editor, `tsc` and the build agree.
+- **Mantine is our base kit.** We don't rewrite `Button` or `Container`. `components/ui` holds only what Mantine
+  doesn't give us.
+
+### AppLink: the one link component
+
+`<AppLink to="/projects">` is a router link with Mantine styling. `to` is type-checked, a click does not reload
+the page, and the server renders a real `<a href>` that Google can follow. External links (WhatsApp, Instagram)
+use Mantine's `<Anchor href="...">`. A lint rule that enforces the import direction is planned for when there are more files.
 
 ## Next (planned, issue #8)
 

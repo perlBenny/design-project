@@ -8,7 +8,7 @@ import {
 } from "@mantine/core";
 // "?url" gives the file's URL, so the CSS is a <link> in <head>: styled on the first paint, no flash.
 import mantineStyles from "@mantine/core/styles.css?url";
-import { theme } from "../theme";
+import { theme } from "@/styles/theme";
 
 // The HTML shell of every page. Rendered on the server (SSR), so search engines get full HTML.
 export const Route = createRootRoute({
